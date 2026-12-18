@@ -47,6 +47,19 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> setTranslationEdition(String v) => _set(() => _prefs.setString('translation_v2', v));
 
+  /// Выбранный чтец Корана. Неизвестные/устаревшие значения безопасно заменяются на аль-Афаси.
+  String get audioReciter {
+    final value = _prefs.getString('quran_audio_reciter') ?? 'ar.alafasy';
+    return quranReciters.any((reader) => reader.id == value) ? value : 'ar.alafasy';
+  }
+
+  Future<void> setAudioReciter(String id) {
+    if (!quranReciters.any((reader) => reader.id == id)) {
+      throw ArgumentError.value(id, 'id', 'Неизвестный чтец Корана');
+    }
+    return _set(() => _prefs.setString('quran_audio_reciter', id));
+  }
+
   bool get showTranslation => _prefs.getBool('show_translation') ?? true;
   Future<void> setShowTranslation(bool v) => _set(() => _prefs.setBool('show_translation', v));
 

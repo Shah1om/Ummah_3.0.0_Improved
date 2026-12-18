@@ -58,6 +58,27 @@ const defaultQuranTranslation = 'rus-elmirkuliev';
 const quranArabicEdition = 'ara-quranuthmanienc';
 const quranTransliterationEdition = 'ara-quran-la';
 
+/// Каталог чтецов. Аудио передаётся потоком с CDN, файлы не включены в APK.
+class QuranReciter {
+  const QuranReciter({required this.id, required this.name, required this.source});
+
+  /// Идентификатор аудио-издания CDN Islamic Network.
+  final String id;
+  final String name;
+  final String source;
+}
+
+const quranReciters = <QuranReciter>[
+  QuranReciter(id: 'ar.alafasy', name: 'Мишари Рашид аль-Афаси', source: 'Islamic Network CDN'),
+  QuranReciter(id: 'ar.sudais', name: 'Абдуррахман ас-Судайс', source: 'Islamic Network CDN'),
+  QuranReciter(id: 'ar.husary', name: 'Махмуд Халиль аль-Хусари', source: 'Islamic Network CDN'),
+  QuranReciter(id: 'ar.minshawi', name: 'Мухаммад Сиддик аль-Миншави', source: 'Islamic Network CDN'),
+  QuranReciter(id: 'ar.shaatree', name: 'Абу Бакр аш-Шатри', source: 'Islamic Network CDN'),
+  QuranReciter(id: 'ar.mahermuaiqly', name: 'Махер аль-Муайкли', source: 'Islamic Network CDN'),
+  QuranReciter(id: 'ar.ajamy', name: 'Ахмад аль-Аджами', source: 'Islamic Network CDN'),
+  QuranReciter(id: 'ar.muhammadayoub', name: 'Мухаммад Айюб', source: 'Islamic Network CDN'),
+];
+
 /// Хадисы: сборник с русским переводом.
 const hadithEdition = 'rus-bukhari';
 const hadithCollectionName = 'Сахих аль-Бухари';

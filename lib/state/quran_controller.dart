@@ -117,7 +117,7 @@ class QuranController extends ChangeNotifier {
       if (requestId != _playRequestId || _disposed) return;
       playingGlobal = ayah.globalNumber;
       _notify();
-      await _player.play(UrlSource(QuranApi.audioUrl(ayah.globalNumber)));
+      await _player.play(UrlSource(QuranApi.audioUrl(ayah.globalNumber, reciterId: _services.settings.audioReciter)));
     } catch (e) {
       if (requestId == _playRequestId) {
         playbackError = 'Не удалось воспроизвести аят. Проверьте интернет и попробуйте ещё раз.';

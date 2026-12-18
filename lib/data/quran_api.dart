@@ -89,7 +89,15 @@ class QuranApi {
     throw lastError ?? const ApiException('Не удалось загрузить суру.');
   }
 
-  /// Ссылка на аудио одного аята (глобальный номер). Чтец — Аль-Афаси.
-  static String audioUrl(int globalAyahNumber) =>
-      'https://${ApiHosts.audioCdn}/quran/audio/128/ar.alafasy/$globalAyahNumber.mp3';
+  /// Ссылка на аудио одного аята. Аудио передаётся потоком, не загружается в память целиком.
+  /// [reciterId] должен быть одним из идентификаторов в quranReciters.
+  static String audioUrl(int globalAyahNumber, {String reciterId = 'ar.alafasy'}) {
+    if (globalAyahNumber < 1 || globalAyahNumber > 6236) {
+      throw RangeError.range(globalAyahNumber, 1, 6236, 'globalAyahNumber');
+    }
+    if (!quranReciters.any((reader) => reader.id == reciterId)) {
+      throw ArgumentError.value(reciterId, 'reciterId', 'Неизвестный чтец Корана');
+    }
+    return 'https://${ApiHosts.audioCdn}/quran/audio/128/$reciterId/$globalAyahNumber.mp3';
+  }
 }
