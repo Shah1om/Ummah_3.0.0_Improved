@@ -29,16 +29,34 @@ Future<dynamic> getJson(http.Client client, Uri uri, {Duration timeout = const D
 }
 
 /// POST с form-data (нужен для Overpass API).
-Future<dynamic> postForm(http.Client client, Uri uri, Map<String, String> body,
-    {Duration timeout = const Duration(seconds: 25)}) async {
+Future<dynamic> postForm(
+  http.Client client,
+  Uri uri,
+  Map<String, String> body, {
+  Duration timeout = const Duration(seconds: 25),
+  Map<String, String> headers = const {},
+}) async {
   final http.Response response;
   try {
-    response = await client.post(uri, body: body).timeout(timeout);
+    response = await client
+        .post(
+          uri,
+          body: body,
+          headers: {
+            'Accept': 'application/json',
+            ...headers,
+          },
+        )
+        .timeout(timeout);
   } catch (_) {
     throw const ApiException('Нет связи с сервером карт.');
   }
   if (response.statusCode != 200) {
     throw ApiException('Сервер карт ответил ошибкой ${response.statusCode}.');
   }
-  return jsonDecode(utf8.decode(response.bodyBytes));
+  try {
+    return jsonDecode(utf8.decode(response.bodyBytes));
+  } catch (_) {
+    throw const ApiException('Сервер карт вернул некорректный ответ.');
+  }
 }
