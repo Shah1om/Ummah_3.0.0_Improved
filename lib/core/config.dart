@@ -70,13 +70,13 @@ class QuranReciter {
 
 const quranReciters = <QuranReciter>[
   QuranReciter(id: 'ar.alafasy', name: 'Мишари Рашид аль-Афаси', source: 'Islamic Network CDN'),
-  QuranReciter(id: 'ar.abdurrahmaansudais', name: 'Абдуррахман ас-Судайс', source: 'Islamic Network CDN'),
+  QuranReciter(id: 'ar.sudais', name: 'Абдуррахман ас-Судайс', source: 'Islamic Network CDN'),
   QuranReciter(id: 'ar.husary', name: 'Махмуд Халиль аль-Хусари', source: 'Islamic Network CDN'),
   QuranReciter(id: 'ar.minshawi', name: 'Мухаммад Сиддик аль-Миншави', source: 'Islamic Network CDN'),
   QuranReciter(id: 'ar.shaatree', name: 'Абу Бакр аш-Шатри', source: 'Islamic Network CDN'),
   QuranReciter(id: 'ar.mahermuaiqly', name: 'Махер аль-Муайкли', source: 'Islamic Network CDN'),
-  QuranReciter(id: 'ar.ahmedajamy', name: 'Ахмад аль-Аджами', source: 'Islamic Network CDN'),
-  QuranReciter(id: 'ar.muhammadayyoub', name: 'Мухаммад Айюб', source: 'Islamic Network CDN'),
+  QuranReciter(id: 'ar.ajamy', name: 'Ахмад аль-Аджами', source: 'Islamic Network CDN'),
+  QuranReciter(id: 'ar.muhammadayoub', name: 'Мухаммад Айюб', source: 'Islamic Network CDN'),
 ];
 
 /// Хадисы: сборник с русским переводом.
