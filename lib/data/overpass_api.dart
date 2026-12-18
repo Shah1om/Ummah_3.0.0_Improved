@@ -36,6 +36,11 @@ out center 200;
       _client,
       Uri.https(ApiHosts.overpass, '/api/interpreter'),
       {'data': query},
+      headers: {
+        // Overpass API начал отклонять стандартные User-Agent с ответом 406.
+        // Указываем постоянный идентификатор приложения и ссылку на проект.
+        'User-Agent': 'Ummah/3.0 (+https://github.com/Shah1om/Ummah_3.0.0_Improved)',
+      },
     );
     final elements = (json as Map<String, dynamic>)['elements'] as List? ?? const [];
 
