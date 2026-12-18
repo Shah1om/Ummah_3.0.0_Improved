@@ -90,46 +90,48 @@ class _QuranScreenState extends State<QuranScreen> {
                   value: s.showTransliteration,
                   onChanged: s.setShowTransliteration,
                 ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Чтец Корана'),
-                  subtitle: const Text('Аудио аятов · потоковое воспроизведение'),
-                  trailing: DropdownButton<String>(
-                    value: quranReciters.any((reader) => reader.id == s.audioReciter)
-                        ? s.audioReciter
-                        : 'ar.alafasy',
-                    items: [
-                      for (final reader in quranReciters)
-                        DropdownMenuItem(
-                          value: reader.id,
-                          child: Text(reader.name, overflow: TextOverflow.ellipsis),
-                        ),
-                    ],
-                    onChanged: (id) async {
-                      if (id == null) return;
-                      await s.setAudioReciter(id);
-                      await c.stop();
-                    },
-                  ),
+                const SizedBox(height: 12),
+                const Text('Чтец Корана', style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text(
+                  'Аудио аятов · потоковое воспроизведение',
+                  style: TextStyle(fontSize: 12, color: Theme.of(ctx).colorScheme.outline),
                 ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Язык перевода'),
-                  trailing: DropdownButton<String>(
-                    value: quranTranslations.containsKey(s.translationEdition)
-                        ? s.translationEdition
-                        : quranTranslations.keys.first,
-                    items: [
-                      for (final e in quranTranslations.entries)
-                        DropdownMenuItem(value: e.key, child: Text(e.value)),
-                    ],
-                    onChanged: (v) async {
-                      if (v == null) return;
-                      await s.setTranslationEdition(v);
-                      final current = c.current;
-                      if (current != null) c.openSurah(current);
-                    },
-                  ),
+                DropdownButton<String>(
+                  isExpanded: true,
+                  value: quranReciters.any((reader) => reader.id == s.audioReciter)
+                      ? s.audioReciter
+                      : 'ar.alafasy',
+                  items: [
+                    for (final reader in quranReciters)
+                      DropdownMenuItem(
+                        value: reader.id,
+                        child: Text(reader.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  onChanged: (id) async {
+                    if (id == null) return;
+                    await s.setAudioReciter(id);
+                    await c.stop();
+                  },
+                ),
+                const SizedBox(height: 12),
+                const Text('Язык перевода', style: TextStyle(fontWeight: FontWeight.w600)),
+                DropdownButton<String>(
+                  isExpanded: true,
+                  value: quranTranslations.containsKey(s.translationEdition)
+                      ? s.translationEdition
+                      : quranTranslations.keys.first,
+                  items: [
+                    for (final e in quranTranslations.entries)
+                      DropdownMenuItem(value: e.key, child: Text(e.value)),
+                  ],
+                  onChanged: (v) async {
+                    if (v == null) return;
+                    await s.setTranslationEdition(v);
+                    final current = c.current;
+                    if (current != null) c.openSurah(current);
+                  },
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -245,11 +247,22 @@ class _Reader extends StatelessWidget {
     final showBismillah = surah.number != 1 && surah.number != 9;
     final offset = showBismillah ? 1 : 0;
 
+    final errorOffset = c.playbackError == null ? 0 : 1;
+
     return ListView.builder(
       padding: const EdgeInsets.all(12),
-      itemCount: c.ayahs.length + offset,
+      itemCount: c.ayahs.length + offset + errorOffset,
       itemBuilder: (context, i) {
-        if (showBismillah && i == 0) {
+        if (errorOffset == 1 && i == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: InfoCard(
+              child: Text(c.playbackError!),
+            ),
+          );
+        }
+        final contentIndex = i - errorOffset;
+        if (showBismillah && contentIndex == 0) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
@@ -260,7 +273,7 @@ class _Reader extends StatelessWidget {
             ),
           );
         }
-        final index = i - offset;
+        final index = contentIndex - offset;
         final ayah = c.ayahs[index];
         return _AyahCard(
           surahNumber: surah.number,

@@ -89,15 +89,36 @@ class QuranApi {
     throw lastError ?? const ApiException('Не удалось загрузить суру.');
   }
 
-  /// Ссылка на аудио одного аята. Аудио передаётся потоком, не загружается в память целиком.
-  /// [reciterId] должен быть одним из идентификаторов в quranReciters.
-  static String audioUrl(int globalAyahNumber, {String reciterId = 'ar.alafasy'}) {
+  // Ссылки на аудио кешируются в памяти, чтобы при переходе к следующему аяту
+  // не запрашивать один и тот же адрес повторно.
+  final Map<String, String> _audioUrlCache = {};
+
+  /// Получает точную ссылку аудио из Al Quran Cloud для выбранного издания.
+  /// API возвращает фактический CDN-адрес и подходящий битрейт конкретного чтеца.
+  Future<String> audioUrl(int globalAyahNumber, {String reciterId = 'ar.alafasy'}) async {
     if (globalAyahNumber < 1 || globalAyahNumber > 6236) {
       throw RangeError.range(globalAyahNumber, 1, 6236, 'globalAyahNumber');
     }
     if (!quranReciters.any((reader) => reader.id == reciterId)) {
       throw ArgumentError.value(reciterId, 'reciterId', 'Неизвестный чтец Корана');
     }
-    return 'https://${ApiHosts.audioCdn}/quran/audio/128/$reciterId/$globalAyahNumber.mp3';
+
+    final key = '$reciterId/$globalAyahNumber';
+    final cached = _audioUrlCache[key];
+    if (cached != null) return cached;
+
+    final json = await getJson(
+      _client,
+      Uri.https(ApiHosts.quran, '/v1/ayah/$globalAyahNumber/$reciterId'),
+    ) as Map<String, dynamic>;
+    final data = json['data'] as Map<String, dynamic>?;
+    final rawUrl = data?['audio'] as String?;
+    final uri = rawUrl == null ? null : Uri.tryParse(rawUrl);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      throw const ApiException('Сервер не предоставил аудио для выбранного чтеца.');
+    }
+
+    _audioUrlCache[key] = uri.toString();
+    return uri.toString();
   }
 }
