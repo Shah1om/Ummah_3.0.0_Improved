@@ -90,46 +90,48 @@ class _QuranScreenState extends State<QuranScreen> {
                   value: s.showTransliteration,
                   onChanged: s.setShowTransliteration,
                 ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Чтец Корана'),
-                  subtitle: const Text('Аудио аятов · потоковое воспроизведение'),
-                  trailing: DropdownButton<String>(
-                    value: quranReciters.any((reader) => reader.id == s.audioReciter)
-                        ? s.audioReciter
-                        : 'ar.alafasy',
-                    items: [
-                      for (final reader in quranReciters)
-                        DropdownMenuItem(
-                          value: reader.id,
-                          child: Text(reader.name, overflow: TextOverflow.ellipsis),
-                        ),
-                    ],
-                    onChanged: (id) async {
-                      if (id == null) return;
-                      await s.setAudioReciter(id);
-                      await c.stop();
-                    },
-                  ),
+                const SizedBox(height: 12),
+                const Text('Чтец Корана', style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text(
+                  'Аудио аятов · потоковое воспроизведение',
+                  style: TextStyle(fontSize: 12, color: Theme.of(ctx).colorScheme.outline),
                 ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Язык перевода'),
-                  trailing: DropdownButton<String>(
-                    value: quranTranslations.containsKey(s.translationEdition)
-                        ? s.translationEdition
-                        : quranTranslations.keys.first,
-                    items: [
-                      for (final e in quranTranslations.entries)
-                        DropdownMenuItem(value: e.key, child: Text(e.value)),
-                    ],
-                    onChanged: (v) async {
-                      if (v == null) return;
-                      await s.setTranslationEdition(v);
-                      final current = c.current;
-                      if (current != null) c.openSurah(current);
-                    },
-                  ),
+                DropdownButton<String>(
+                  isExpanded: true,
+                  value: quranReciters.any((reader) => reader.id == s.audioReciter)
+                      ? s.audioReciter
+                      : 'ar.alafasy',
+                  items: [
+                    for (final reader in quranReciters)
+                      DropdownMenuItem(
+                        value: reader.id,
+                        child: Text(reader.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  onChanged: (id) async {
+                    if (id == null) return;
+                    await s.setAudioReciter(id);
+                    await c.stop();
+                  },
+                ),
+                const SizedBox(height: 12),
+                const Text('Язык перевода', style: TextStyle(fontWeight: FontWeight.w600)),
+                DropdownButton<String>(
+                  isExpanded: true,
+                  value: quranTranslations.containsKey(s.translationEdition)
+                      ? s.translationEdition
+                      : quranTranslations.keys.first,
+                  items: [
+                    for (final e in quranTranslations.entries)
+                      DropdownMenuItem(value: e.key, child: Text(e.value)),
+                  ],
+                  onChanged: (v) async {
+                    if (v == null) return;
+                    await s.setTranslationEdition(v);
+                    final current = c.current;
+                    if (current != null) c.openSurah(current);
+                  },
                 ),
                 const SizedBox(height: 8),
                 Text(
