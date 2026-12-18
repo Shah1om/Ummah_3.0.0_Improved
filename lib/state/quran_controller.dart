@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 
 import '../core/errors.dart';
 import '../data/models.dart';
-import '../data/quran_api.dart';
 import '../services/app_services.dart';
 
 /// Коран: защита от устаревших запросов, безопасная очередь аудио и закладки.
