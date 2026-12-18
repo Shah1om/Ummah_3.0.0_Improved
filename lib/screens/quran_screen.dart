@@ -247,11 +247,22 @@ class _Reader extends StatelessWidget {
     final showBismillah = surah.number != 1 && surah.number != 9;
     final offset = showBismillah ? 1 : 0;
 
+    final errorOffset = c.playbackError == null ? 0 : 1;
+
     return ListView.builder(
       padding: const EdgeInsets.all(12),
-      itemCount: c.ayahs.length + offset,
+      itemCount: c.ayahs.length + offset + errorOffset,
       itemBuilder: (context, i) {
-        if (showBismillah && i == 0) {
+        if (errorOffset == 1 && i == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: InfoCard(
+              child: Text(c.playbackError!),
+            ),
+          );
+        }
+        final contentIndex = i - errorOffset;
+        if (showBismillah && contentIndex == 0) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Text(
@@ -262,7 +273,7 @@ class _Reader extends StatelessWidget {
             ),
           );
         }
-        final index = i - offset;
+        final index = contentIndex - offset;
         final ayah = c.ayahs[index];
         return _AyahCard(
           surahNumber: surah.number,
