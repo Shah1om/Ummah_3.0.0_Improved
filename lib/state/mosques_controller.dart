@@ -7,7 +7,7 @@ import '../services/app_services.dart';
 import '../services/location_service.dart';
 import '../data/datasets.dart';
 
-/// Мечети рядом: OpenStreetMap, при недоступности — проверенный локальный список (если он рядом).
+/// Мечети рядом: глобальные OSM tiles, затем Overpass, затем локальный список.
 class MosquesController extends ChangeNotifier {
   MosquesController(this._services);
 
@@ -15,6 +15,7 @@ class MosquesController extends ChangeNotifier {
   List<Mosque> mosques = [];
   bool loading = false;
   bool fromOpenStreetMap = false;
+  bool fromMosqueTiles = false;
   String? notice;
   double? _lat;
   double? _lon;
@@ -39,18 +40,33 @@ class MosquesController extends ChangeNotifier {
       locationLabel = loc.label;
 
       try {
-        final found = await _services.overpass.mosquesAround(_lat!, _lon!);
-        if (found.isEmpty) throw const ApiException('Поблизости не найдено мечетей в базе карт.');
-        mosques = found;
+        final tiled = await _services.mosqueTiles.mosquesAround(_lat!, _lon!);
+        if (tiled.isEmpty) {
+          throw const ApiException('В статической базе пока нет мечетей в этой области.');
+        }
+        mosques = tiled;
         fromOpenStreetMap = true;
-      } on ApiException catch (e) {
-        fromOpenStreetMap = false;
-        mosques = curatedMosquesSterlitamak
-            .where((m) => m.distanceFrom(_lat!, _lon!) < 50000)
-            .toList();
-        notice = mosques.isEmpty
-            ? '${e.message} Локальный список есть только для Стерлитамака.'
-            : '${e.message} Показан проверенный локальный список.';
+        fromMosqueTiles = true;
+      } catch (tilesError) {
+        try {
+          final live = await _services.overpass.mosquesAround(_lat!, _lon!);
+          if (live.isEmpty) {
+            throw const ApiException('Overpass не вернул мечети для этой области.');
+          }
+          mosques = live;
+          fromOpenStreetMap = true;
+          fromMosqueTiles = false;
+          notice = 'Основная база мечетей временно недоступна. Список получен через резервный OpenStreetMap API.';
+        } catch (overpassError) {
+          fromOpenStreetMap = false;
+          fromMosqueTiles = false;
+          mosques = curatedMosquesSterlitamak
+              .where((m) => m.distanceFrom(_lat!, _lon!) < 50000)
+              .toList();
+          notice = mosques.isEmpty
+              ? 'Не удалось загрузить базу мечетей (${userMessage(tilesError)}; ${userMessage(overpassError)}). Локальный список есть только для Стерлитамака.'
+              : 'Онлайн-источники временно недоступны. Показан проверенный локальный список.';
+        }
       }
       _sort();
     } catch (e) {

@@ -50,9 +50,11 @@ class _MosquesScreenState extends State<MosquesScreen> {
               _MosqueCard(mosque: m, distance: c.distanceTo(m)),
             const SizedBox(height: 8),
             Text(
-              c.fromOpenStreetMap
-                  ? 'Данные: OpenStreetMap. Часы работы и время намаза уточняйте в самой мечети.'
-                  : 'Проверенный локальный список. Часы работы уточняйте в мечети.',
+              c.fromMosqueTiles
+                  ? 'Данные: Huzur Vakti · OpenStreetMap contributors (ODbL 1.0). Часы работы уточняйте в самой мечети.'
+                  : c.fromOpenStreetMap
+                      ? 'Данные: OpenStreetMap. Часы работы и время намаза уточняйте в самой мечети.'
+                      : 'Проверенный локальный список. Часы работы уточняйте в мечети.',
               style: TextStyle(fontSize: 12, color: scheme.outline),
             ),
           ],

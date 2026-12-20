@@ -5,6 +5,7 @@ import '../data/app_settings.dart';
 import '../data/geomagnetic_api.dart';
 import '../data/hadith_api.dart';
 import '../data/overpass_api.dart';
+import '../data/mosque_tiles_api.dart';
 import '../data/prayer_repository.dart';
 import '../data/quran_api.dart';
 import 'notification_service.dart';
@@ -19,6 +20,7 @@ class AppServices {
         aladhan = AladhanApi(httpClient),
         quran = QuranApi(httpClient),
         overpass = OverpassApi(httpClient),
+        mosqueTiles = MosqueTilesApi(httpClient),
         geomagnetic = GeomagneticApi(httpClient),
         hadiths = HadithApi(httpClient) {
     prayers = PrayerRepository(aladhan, settings);
@@ -34,6 +36,7 @@ class AppServices {
   late final PrayerRepository prayers;
   final QuranApi quran;
   final OverpassApi overpass;
+  final MosqueTilesApi mosqueTiles;
   final GeomagneticApi geomagnetic;
   final HadithApi hadiths;
 }
