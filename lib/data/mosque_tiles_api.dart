@@ -49,7 +49,12 @@ class MosqueTilesApi {
       throw const ApiException('Слишком большая область поиска мечетей.');
     }
 
-    final tileResults = await Future.wait(keys.map((key) => _loadTile(key.$1, key.$2)));
+    final tileResults = <List<Mosque>?>[];
+    // Ограничиваем параллельные запросы, чтобы не создавать всплеск нагрузки на CDN.
+    for (var start = 0; start < keys.length; start += 4) {
+      final batch = keys.skip(start).take(4);
+      tileResults.addAll(await Future.wait(batch.map((key) => _loadTile(key.$1, key.$2))));
+    }
     if (tileResults.every((tile) => tile == null)) {
       throw const ApiException('База мечетей временно недоступна.');
     }
