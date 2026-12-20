@@ -43,7 +43,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
             icon: Icon(_monthView ? Icons.today : Icons.calendar_month),
             onPressed: () => _toggleView(c),
           ),
-          IconButton(tooltip: 'Обновить', icon: const Icon(Icons.refresh), onPressed: c.load),
+          IconButton(
+              tooltip: 'Обновить',
+              icon: const Icon(Icons.refresh),
+              onPressed: c.load),
         ],
       ),
       body: RefreshIndicator(
@@ -55,7 +58,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
 }
 
 /// Прокручиваемый контейнер для состояний без списка (нужен для pull-to-refresh).
-Widget _scrollableMessage(Widget child) => ListView(children: [SizedBox(height: 420, child: child)]);
+Widget _scrollableMessage(Widget child) =>
+    ListView(children: [SizedBox(height: 420, child: child)]);
 
 class _TodayView extends StatelessWidget {
   const _TodayView(this.c);
@@ -65,8 +69,20 @@ class _TodayView extends StatelessWidget {
   Widget build(BuildContext context) {
     final today = c.today;
     if (today == null) {
-      if (c.error != null) return _scrollableMessage(ErrorView(message: c.error!, onRetry: c.load));
-      return _scrollableMessage(const Center(child: CircularProgressIndicator()));
+      if (c.error != null) {
+        return _scrollableMessage(
+          ErrorView(
+            message: c.error!,
+            onRetry: c.load,
+          ),
+        );
+      }
+
+      return _scrollableMessage(
+        const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
 
     final scheme = Theme.of(context).colorScheme;
@@ -87,7 +103,6 @@ class _TodayView extends StatelessWidget {
   }
 }
 
-
 class _PrayerScheduleRows extends StatelessWidget {
   const _PrayerScheduleRows({required this.controller, required this.today});
   final PrayerController controller;
@@ -97,10 +112,12 @@ class _PrayerScheduleRows extends StatelessWidget {
   Widget build(BuildContext context) {
     // Список обновляет выделение раз в минуту, а не каждую секунду.
     return StreamBuilder<DateTime>(
-      stream: Stream.periodic(const Duration(minutes: 1), (_) => DateTime.now()),
+      stream:
+          Stream.periodic(const Duration(minutes: 1), (_) => DateTime.now()),
       initialData: DateTime.now(),
       builder: (context, snapshot) {
-        final next = controller.nextPrayer((snapshot.data ?? DateTime.now()).toUtc());
+        final next =
+            controller.nextPrayer((snapshot.data ?? DateTime.now()).toUtc());
         return Column(
           children: [
             for (final prayer in Prayer.values)
@@ -124,7 +141,8 @@ class _PrayerHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final today = controller.today!;
     return StreamBuilder<DateTime>(
-      stream: Stream.periodic(const Duration(seconds: 1), (_) => DateTime.now()),
+      stream:
+          Stream.periodic(const Duration(seconds: 1), (_) => DateTime.now()),
       initialData: DateTime.now(),
       builder: (context, snapshot) {
         final now = snapshot.data ?? DateTime.now();
@@ -140,33 +158,64 @@ class _PrayerHero extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(26),
             boxShadow: [
-              BoxShadow(color: AppColors.forest.withValues(alpha: .16), blurRadius: 22, offset: const Offset(0, 10)),
+              BoxShadow(
+                  color: AppColors.forest.withValues(alpha: .16),
+                  blurRadius: 22,
+                  offset: const Offset(0, 10)),
             ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                const Icon(Icons.location_on_outlined, color: Colors.white70, size: 17),
+                const Icon(Icons.location_on_outlined,
+                    color: Colors.white70, size: 17),
                 const SizedBox(width: 5),
-                Expanded(child: Text(controller.locationLabel, style: const TextStyle(color: Colors.white70, fontSize: 13))),
-                Text(today.hijri.formatted, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                Expanded(
+                    child: Text(controller.locationLabel,
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 13))),
+                Text(today.hijri.formatted,
+                    style:
+                        const TextStyle(color: Colors.white70, fontSize: 12)),
               ]),
               const SizedBox(height: 22),
-              Text(next == null ? 'Время намаза' : 'Следующий намаз · ${next.prayer.titleRu}',
-                style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w500)),
+              Text(
+                  next == null
+                      ? 'Время намаза'
+                      : 'Следующий намаз · ${next.prayer.titleRu}',
+                  style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500)),
               const SizedBox(height: 5),
-              Text(next == null ? '--:--:--' : formatHms(next.at.difference(now.toUtc())),
-                style: const TextStyle(color: Colors.white, fontSize: 42, fontWeight: FontWeight.w700, letterSpacing: 1.1)),
+              Text(
+                  next == null
+                      ? '--:--:--'
+                      : formatHms(next.at.difference(now.toUtc())),
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 42,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.1)),
               const SizedBox(height: 15),
               Row(children: [
-                const Icon(Icons.access_time, color: AppColors.champagne, size: 16),
+                const Icon(Icons.access_time,
+                    color: AppColors.champagne, size: 16),
                 const SizedBox(width: 6),
-                Text('${pad2(now.hour)}:${pad2(now.minute)}:${pad2(now.second)}',
-                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+                Text(
+                    '${pad2(now.hour)}:${pad2(now.minute)}:${pad2(now.second)}',
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600)),
                 const Spacer(),
                 Text('РАСПИСАНИЕ НА СЕГОДНЯ',
-                  style: TextStyle(color: Colors.white.withValues(alpha: .62), fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: .62),
+                        fontSize: 9,
+                        letterSpacing: 1.1,
+                        fontWeight: FontWeight.w700)),
               ]),
             ],
           ),
@@ -177,7 +226,8 @@ class _PrayerHero extends StatelessWidget {
 }
 
 class _PrayerRow extends StatelessWidget {
-  const _PrayerRow({required this.prayer, required this.time, required this.isNext});
+  const _PrayerRow(
+      {required this.prayer, required this.time, required this.isNext});
   final Prayer prayer;
   final String time;
   final bool isNext;
@@ -223,11 +273,14 @@ class _MonthView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('$monthName ${c.shownMonth.year}', style: Theme.of(context).textTheme.titleLarge),
+        Text('$monthName ${c.shownMonth.year}',
+            style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         if (c.loadingMonth) const LinearProgressIndicator(),
         if (!c.loadingMonth && days.isEmpty)
-          const Padding(padding: EdgeInsets.all(16), child: Text('Нет данных. Нажмите «Обновить».')),
+          const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Нет данных. Нажмите «Обновить».')),
         if (days.isNotEmpty)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -244,7 +297,8 @@ class _MonthView extends StatelessWidget {
                 for (final d in days)
                   DataRow(cells: [
                     DataCell(Text('${pad2(d.date.day)}.${pad2(d.date.month)}')),
-                    for (final p in obligatory) DataCell(Text(d.times[p] ?? '--')),
+                    for (final p in obligatory)
+                      DataCell(Text(d.times[p] ?? '--')),
                   ]),
               ],
             ),

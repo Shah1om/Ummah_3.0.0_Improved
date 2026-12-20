@@ -6,7 +6,15 @@ import '../data/models.dart';
 import '../state/calendar_controller.dart';
 import '../widgets/common.dart';
 
-const _weekdaysRu = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+const _weekdaysRu = [
+  'Понедельник',
+  'Вторник',
+  'Среда',
+  'Четверг',
+  'Пятница',
+  'Суббота',
+  'Воскресенье'
+];
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -30,14 +38,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final scheme = Theme.of(context).colorScheme;
     final d = c.selected;
     final today = DateTime.now();
-    final isToday = d.year == today.year && d.month == today.month && d.day == today.day;
+    final isToday =
+        d.year == today.year && d.month == today.month && d.day == today.day;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Исламский календарь'),
         actions: [
           if (!isToday)
-            TextButton(onPressed: () => c.load(date: DateTime.now()), child: const Text('Сегодня')),
+            TextButton(
+                onPressed: () => c.load(date: DateTime.now()),
+                child: const Text('Сегодня')),
         ],
       ),
       body: GestureDetector(
@@ -52,23 +63,34 @@ class _CalendarScreenState extends State<CalendarScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               if (c.loading) const LinearProgressIndicator(),
-              if (c.error != null) InfoCard(child: Text(c.error!, style: TextStyle(color: scheme.error))),
+              if (c.error != null)
+                InfoCard(
+                    child:
+                        Text(c.error!, style: TextStyle(color: scheme.error))),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  IconButton(icon: const Icon(Icons.chevron_left), onPressed: () => c.shift(-1)),
+                  IconButton(
+                      icon: const Icon(Icons.chevron_left),
+                      onPressed: () => c.shift(-1)),
                   Column(
                     children: [
                       Text(
                         '${d.day} ${gregorianMonthsRu[d.month - 1].toLowerCase()} ${d.year}',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
-                      Text(_weekdaysRu[d.weekday - 1], style: TextStyle(color: scheme.outline)),
+                      Text(_weekdaysRu[d.weekday - 1],
+                          style: TextStyle(color: scheme.outline)),
                       if (c.day != null)
-                        Text(c.day!.hijri.formatted, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600)),
+                        Text(c.day!.hijri.formatted,
+                            style: TextStyle(
+                                color: scheme.primary,
+                                fontWeight: FontWeight.w600)),
                     ],
                   ),
-                  IconButton(icon: const Icon(Icons.chevron_right), onPressed: () => c.shift(1)),
+                  IconButton(
+                      icon: const Icon(Icons.chevron_right),
+                      onPressed: () => c.shift(1)),
                 ],
               ),
               const SizedBox(height: 8),
@@ -80,13 +102,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Сунна дня', style: Theme.of(context).textTheme.titleMedium),
+                      Text('Сунна дня',
+                          style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 6),
-                      Text(c.sunnah!.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      Text(c.sunnah!.title,
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       Text(c.sunnah!.text),
                       const SizedBox(height: 4),
-                      Text(c.sunnah!.source, style: TextStyle(fontSize: 12, color: scheme.outline)),
+                      Text(c.sunnah!.source,
+                          style:
+                              TextStyle(fontSize: 12, color: scheme.outline)),
                     ],
                   ),
                 ),
@@ -119,7 +145,8 @@ class _TimesCard extends StatelessWidget {
               children: [
                 Text(p.titleRu, style: const TextStyle(fontSize: 12)),
                 const SizedBox(height: 4),
-                Text(day.times[p] ?? '--:--', style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(day.times[p] ?? '--:--',
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
               ],
             ),
         ],
@@ -141,11 +168,16 @@ class _HadithCard extends StatelessWidget {
         children: [
           Text('Хадис дня', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
-          Text(hadith.text, textAlign: TextAlign.center, style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 16)),
+          Text(hadith.text,
+              textAlign: TextAlign.center,
+              style:
+                  const TextStyle(fontStyle: FontStyle.italic, fontSize: 16)),
           const SizedBox(height: 10),
           if (hadith.narrator.isNotEmpty)
-            Text('— ${hadith.narrator}', style: TextStyle(fontSize: 12, color: scheme.outline)),
-          Text(hadith.source, style: TextStyle(fontSize: 12, color: scheme.outline)),
+            Text('— ${hadith.narrator}',
+                style: TextStyle(fontSize: 12, color: scheme.outline)),
+          Text(hadith.source,
+              style: TextStyle(fontSize: 12, color: scheme.outline)),
         ],
       ),
     );
@@ -162,7 +194,8 @@ class _EventCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Событие дня: ${event.title}', style: Theme.of(context).textTheme.titleMedium),
+          Text('Событие дня: ${event.title}',
+              style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 6),
           Text(event.text),
         ],

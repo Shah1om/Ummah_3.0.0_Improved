@@ -31,10 +31,16 @@ class _QiblaScreenState extends State<QiblaScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Кибла'),
-        actions: [IconButton(tooltip: 'Обновить', icon: const Icon(Icons.refresh), onPressed: c.start)],
+        actions: [
+          IconButton(
+              tooltip: 'Обновить',
+              icon: const Icon(Icons.refresh),
+              onPressed: c.start)
+        ],
       ),
       body: c.loading && c.qibla == null
-          ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ? Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
               const CircularProgressIndicator(),
               const SizedBox(height: 12),
               Text(c.status),
@@ -44,7 +50,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Text(c.status, textAlign: TextAlign.center, style: TextStyle(color: scheme.outline)),
+                    Text(c.status,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: scheme.outline)),
                     const SizedBox(height: 8),
                     Text(
                       'Направление на Каабу: ${c.qibla!.toStringAsFixed(1)}°',
@@ -52,7 +60,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 20),
-                    Center(child: _Compass(qibla: rotation ?? 0, heading: c.heading)),
+                    Center(
+                        child:
+                            _Compass(qibla: rotation ?? 0, heading: c.heading)),
                     const SizedBox(height: 16),
                     Text(
                       _hint(rotation),
@@ -60,17 +70,24 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: rotation != null && rotation.abs() < 5 ? Colors.green[700] : scheme.primary,
+                        color: rotation != null && rotation.abs() < 5
+                            ? Colors.green[700]
+                            : scheme.primary,
                       ),
                     ),
                     const SizedBox(height: 16),
                     if (!c.compassAvailable)
-                      const InfoCard(child: Text('На этом устройстве нет компаса. Направление указано относительно севера.')),
+                      const InfoCard(
+                          child: Text(
+                              'На этом устройстве нет компаса. Направление указано относительно севера.')),
                     if (c.lowAccuracy)
-                      const InfoCard(child: Text('Низкая точность компаса: покрутите телефон восьмёркой в воздухе.')),
+                      const InfoCard(
+                          child: Text(
+                              'Низкая точность компаса: покрутите телефон восьмёркой в воздухе.')),
                     if (c.declination == null)
                       const InfoCard(
-                        child: Text('Без интернета точность направления может быть немного ниже.'),
+                        child: Text(
+                            'Без интернета точность направления может быть немного ниже.'),
                       ),
                   ],
                 ),
@@ -117,7 +134,9 @@ class _Compass extends StatelessWidget {
               alignment: Alignment.topCenter,
               child: Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text('N', style: TextStyle(fontWeight: FontWeight.bold, color: scheme.error)),
+                child: Text('N',
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold, color: scheme.error)),
               ),
             ),
           ),

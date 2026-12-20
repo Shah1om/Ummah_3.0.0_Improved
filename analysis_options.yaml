@@ -1,7 +1,12 @@
-include: package:flutter_lints/flutter.yaml
+﻿analyzer:
+  exclude:
+    - build/**
+    - backup_before_encoding_repair/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
 
-linter:
-  rules:
-    prefer_const_constructors: true
-    prefer_const_declarations: true
-    avoid_print: true
+include: package:flutter_lints/flutter.yaml

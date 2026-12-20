@@ -10,11 +10,32 @@ class MoreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = <({IconData icon, String title, String subtitle, Widget page})>[
-      (icon: Icons.fingerprint, title: 'Тасбих', subtitle: 'Счётчик зикров', page: const TasbihScreen()),
-      (icon: Icons.calendar_month, title: 'Исламский календарь', subtitle: 'Дата, хадис, сунна, события', page: const CalendarScreen()),
-      (icon: Icons.play_circle, title: 'Обучение', subtitle: 'Видеоуроки по намазу, омовению и вере', page: const VideosScreen()),
-      (icon: Icons.settings, title: 'Настройки', subtitle: 'Метод расчёта, место, уведомления', page: const SettingsScreen()),
+    final items =
+        <({IconData icon, String title, String subtitle, Widget page})>[
+      (
+        icon: Icons.fingerprint,
+        title: 'Тасбих',
+        subtitle: 'Счётчик зикров',
+        page: const TasbihScreen()
+      ),
+      (
+        icon: Icons.calendar_month,
+        title: 'Исламский календарь',
+        subtitle: 'Дата, хадис, сунна, события',
+        page: const CalendarScreen()
+      ),
+      (
+        icon: Icons.play_circle,
+        title: 'Обучение',
+        subtitle: 'Видеоуроки по намазу, омовению и вере',
+        page: const VideosScreen()
+      ),
+      (
+        icon: Icons.settings,
+        title: 'Настройки',
+        subtitle: 'Метод расчёта, место, уведомления',
+        page: const SettingsScreen()
+      ),
     ];
 
     return Scaffold(
@@ -30,7 +51,8 @@ class MoreScreen extends StatelessWidget {
                 title: Text(item.title),
                 subtitle: Text(item.subtitle),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => item.page)),
+                onTap: () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => item.page)),
               ),
             ),
         ],

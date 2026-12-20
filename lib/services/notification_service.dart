@@ -3,7 +3,11 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 class ScheduledAdhan {
-  const ScheduledAdhan({required this.id, required this.title, required this.body, required this.at});
+  const ScheduledAdhan(
+      {required this.id,
+      required this.title,
+      required this.body,
+      required this.at});
   final int id;
   final String title;
   final String body;
@@ -13,7 +17,8 @@ class ScheduledAdhan {
 /// Уведомления о времени намаза. Используем неточный режим Android,
 /// поэтому не нужно разрешение SCHEDULE_EXACT_ALARM.
 class NotificationService {
-  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
   Future<void> init() async {
@@ -31,10 +36,14 @@ class NotificationService {
 
   /// Запрос разрешения. Вызывается только когда пользователь сам включает уведомления.
   Future<bool> requestPermission() async {
-    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-    final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    final ios = _plugin.resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin>();
     final androidOk = await android?.requestNotificationsPermission() ?? true;
-    final iosOk = await ios?.requestPermissions(alert: true, badge: false, sound: true) ?? true;
+    final iosOk =
+        await ios?.requestPermissions(alert: true, badge: false, sound: true) ??
+            true;
     return androidOk && iosOk;
   }
 
@@ -65,7 +74,8 @@ class NotificationService {
         tz.TZDateTime.from(item.at.toUtc(), tz.UTC),
         details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
       );
     }
   }

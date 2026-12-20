@@ -59,6 +59,7 @@ android {
             isShrinkResources = false
         }
         debug {
+            applicationIdSuffix = ".debug"
             isShrinkResources = false
         }
     }

@@ -18,9 +18,11 @@ class AladhanApi {
         'tune': s.tuneParam,
       };
 
-  Future<PrayerDay> timings(DateTime date, GeoPoint point, PrayerCalcSettings s) async {
+  Future<PrayerDay> timings(
+      DateTime date, GeoPoint point, PrayerCalcSettings s) async {
     final dmy = '${pad2(date.day)}-${pad2(date.month)}-${date.year}';
-    final uri = Uri.https(ApiHosts.aladhan, '/v1/timings/$dmy', _params(point, s));
+    final uri =
+        Uri.https(ApiHosts.aladhan, '/v1/timings/$dmy', _params(point, s));
     final json = await getJson(_client, uri) as Map<String, dynamic>;
     return PrayerDay.fromAladhan(
       date: date,
@@ -29,15 +31,20 @@ class AladhanApi {
     );
   }
 
-  Future<List<PrayerDay>> month(int year, int month, GeoPoint point, PrayerCalcSettings s) async {
-    final uri = Uri.https(ApiHosts.aladhan, '/v1/calendar/$year/$month', _params(point, s));
+  Future<List<PrayerDay>> month(
+      int year, int month, GeoPoint point, PrayerCalcSettings s) async {
+    final uri = Uri.https(
+        ApiHosts.aladhan, '/v1/calendar/$year/$month', _params(point, s));
     final json = await getJson(_client, uri) as Map<String, dynamic>;
     final list = json['data'] as List;
     return list.map((raw) {
       final data = raw as Map<String, dynamic>;
-      final gregorian = (data['date'] as Map<String, dynamic>)['gregorian'] as Map<String, dynamic>;
-      final date = DateTime(year, month, int.parse(gregorian['day'].toString()));
-      return PrayerDay.fromAladhan(date: date, data: data, utcOffsetHours: point.utcOffsetHours);
+      final gregorian = (data['date'] as Map<String, dynamic>)['gregorian']
+          as Map<String, dynamic>;
+      final date =
+          DateTime(year, month, int.parse(gregorian['day'].toString()));
+      return PrayerDay.fromAladhan(
+          date: date, data: data, utcOffsetHours: point.utcOffsetHours);
     }).toList();
   }
 }

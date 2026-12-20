@@ -41,7 +41,8 @@ class TasbihScreen extends StatelessWidget {
               Column(
                 children: [
                   Text(c.zikr.arabic, style: const TextStyle(fontSize: 24)),
-                  Text(c.zikr.ru, style: Theme.of(context).textTheme.titleMedium),
+                  Text(c.zikr.ru,
+                      style: Theme.of(context).textTheme.titleMedium),
                 ],
               ),
               IconButton(
@@ -61,16 +62,26 @@ class TasbihScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: scheme.primary,
-                    boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: 0.3), blurRadius: 20, spreadRadius: 4)],
+                    boxShadow: [
+                      BoxShadow(
+                          color: scheme.primary.withValues(alpha: 0.3),
+                          blurRadius: 20,
+                          spreadRadius: 4)
+                    ],
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         '${c.count}',
-                        style: TextStyle(fontSize: 80, fontWeight: FontWeight.bold, color: scheme.onPrimary),
+                        style: TextStyle(
+                            fontSize: 80,
+                            fontWeight: FontWeight.bold,
+                            color: scheme.onPrimary),
                       ),
-                      Text('из ${c.target}', style: TextStyle(fontSize: 18, color: scheme.onPrimary)),
+                      Text('из ${c.target}',
+                          style:
+                              TextStyle(fontSize: 18, color: scheme.onPrimary)),
                     ],
                   ),
                 ),
@@ -80,7 +91,8 @@ class TasbihScreen extends StatelessWidget {
           Text('Завершено циклов за сессию: ${c.completedRounds}'),
           Padding(
             padding: const EdgeInsets.all(24),
-            child: FilledButton.tonal(onPressed: c.reset, child: const Text('Сбросить счёт')),
+            child: FilledButton.tonal(
+                onPressed: c.reset, child: const Text('Сбросить счёт')),
           ),
         ],
       ),

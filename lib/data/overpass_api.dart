@@ -12,10 +12,12 @@ class OverpassApi {
   // Кэш на 30 минут: при повторном открытии экрана в той же точке запрос не повторяется.
   final _cache = <String, ({DateTime at, List<Mosque> data})>{};
 
-  Future<List<Mosque>> mosquesAround(double lat, double lon, {int radiusM = mosqueSearchRadiusM}) async {
+  Future<List<Mosque>> mosquesAround(double lat, double lon,
+      {int radiusM = mosqueSearchRadiusM}) async {
     final key = '${lat.toStringAsFixed(2)}_${lon.toStringAsFixed(2)}_$radiusM';
     final hit = _cache[key];
-    if (hit != null && DateTime.now().difference(hit.at) < const Duration(minutes: 30)) {
+    if (hit != null &&
+        DateTime.now().difference(hit.at) < const Duration(minutes: 30)) {
       return hit.data;
     }
     final result = await _fetch(lat, lon, radiusM);
@@ -37,12 +39,14 @@ out center 200;
       Uri.https(ApiHosts.overpass, '/api/interpreter'),
       {'data': query},
     );
-    final elements = (json as Map<String, dynamic>)['elements'] as List? ?? const [];
+    final elements =
+        (json as Map<String, dynamic>)['elements'] as List? ?? const [];
 
     final result = <Mosque>[];
     for (final raw in elements) {
       final e = raw as Map<String, dynamic>;
-      final center = e['type'] == 'node' ? e : e['center'] as Map<String, dynamic>?;
+      final center =
+          e['type'] == 'node' ? e : e['center'] as Map<String, dynamic>?;
       if (center == null) continue;
       final tags = (e['tags'] as Map<String, dynamic>?) ?? const {};
       final name = (tags['name'] ?? tags['name:ru'] ?? 'Мечеть') as String;

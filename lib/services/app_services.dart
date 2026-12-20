@@ -1,6 +1,7 @@
 import 'package:http/http.dart' as http;
 
 import '../data/aladhan_api.dart';
+import 'quran_audio_handler.dart';
 import '../data/app_settings.dart';
 import '../data/geomagnetic_api.dart';
 import '../data/hadith_api.dart';
@@ -13,6 +14,7 @@ import 'notification_service.dart';
 /// Контейнер зависимостей. Создаётся один раз в main() и передаётся через provider.
 class AppServices {
   AppServices({
+    required this.quranAudio,
     required this.settings,
     required this.notifications,
     required http.Client httpClient,
@@ -31,6 +33,7 @@ class AppServices {
   void dispose() => _httpClient.close();
 
   final AppSettings settings;
+  final QuranAudioHandler quranAudio;
   final NotificationService notifications;
   final AladhanApi aladhan;
   late final PrayerRepository prayers;

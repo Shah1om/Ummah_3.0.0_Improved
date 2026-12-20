@@ -21,7 +21,9 @@ class HadithApi {
     try {
       for (var attempt = 0; attempt < 6; attempt++) {
         final hadith = await _byNumber(number);
-        if (hadith != null && hadith.text.length >= 60 && hadith.text.length <= 450) {
+        if (hadith != null &&
+            hadith.text.length >= 60 &&
+            hadith.text.length <= 450) {
           return hadith;
         }
         number = number % hadithCollectionSize + 1;
@@ -40,14 +42,20 @@ class HadithApi {
     }
 
     final attempts = [
-      (ApiHosts.jsdelivr, '/gh/fawazahmed0/hadith-api@1/editions/$hadithEdition/$number.json'),
-      (ApiHosts.githubRaw, '/fawazahmed0/hadith-api/1/editions/$hadithEdition/$number.json'),
+      (
+        ApiHosts.jsdelivr,
+        '/gh/fawazahmed0/hadith-api@1/editions/$hadithEdition/$number.json'
+      ),
+      (
+        ApiHosts.githubRaw,
+        '/fawazahmed0/hadith-api/1/editions/$hadithEdition/$number.json'
+      ),
     ];
     Object? lastError;
     for (final (host, path) in attempts) {
       try {
-        final json = await getJson(_client, Uri.https(host, path), timeout: const Duration(seconds: 8))
-            as Map<String, dynamic>;
+        final json = await getJson(_client, Uri.https(host, path),
+            timeout: const Duration(seconds: 8)) as Map<String, dynamic>;
         final list = json['hadiths'] as List;
         if (list.isEmpty) return null;
         final text = _clean((list.first as Map)['text'] as String? ?? '');

@@ -54,15 +54,19 @@ ThemeData _theme(Brightness brightness) {
     navigationBarTheme: NavigationBarThemeData(
       height: 72,
       backgroundColor: scheme.surface,
-      indicatorColor: isDark ? AppColors.emerald.withValues(alpha: .35) : AppColors.emeraldSoft,
+      indicatorColor: isDark
+          ? AppColors.emerald.withValues(alpha: .35)
+          : AppColors.emeraldSoft,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       elevation: 0,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: scheme.surface,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+      border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(color: scheme.primary, width: 1.4),
@@ -80,6 +84,7 @@ ThemeData _theme(Brightness brightness) {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
     ),
-    dividerTheme: DividerThemeData(color: scheme.outlineVariant.withValues(alpha: .55), thickness: 1),
+    dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant.withValues(alpha: .55), thickness: 1),
   );
 }

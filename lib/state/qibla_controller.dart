@@ -29,9 +29,12 @@ class QiblaController extends ChangeNotifier {
     loading = true;
     notifyListeners();
     try {
-      final loc = await LocationService.resolve(_services.settings, preferGps: true);
+      final loc =
+          await LocationService.resolve(_services.settings, preferGps: true);
       usesGps = loc.isGps;
-      status = loc.isGps ? 'Определено по GPS' : 'Город: ${loc.label}. Для точности включите GPS.';
+      status = loc.isGps
+          ? 'Определено по GPS'
+          : 'Город: ${loc.label}. Для точности включите GPS.';
       qibla = qiblaBearing(loc.point.lat, loc.point.lon);
       declination = await _declinationFor(loc.point);
       _listen();
@@ -44,7 +47,8 @@ class QiblaController extends ChangeNotifier {
   }
 
   Future<double?> _declinationFor(GeoPoint point) async {
-    final key = '${point.lat.toStringAsFixed(1)}_${point.lon.toStringAsFixed(1)}';
+    final key =
+        '${point.lat.toStringAsFixed(1)}_${point.lon.toStringAsFixed(1)}';
     final cached = _services.settings.cachedDeclination(key);
     if (cached != null) return cached;
     final fresh = await _services.geomagnetic.declination(point.lat, point.lon);

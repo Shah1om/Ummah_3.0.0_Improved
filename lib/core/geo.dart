@@ -13,7 +13,8 @@ double haversineMeters(double lat1, double lon1, double lat2, double lon2) {
   final dLon = _rad(lon2 - lon1);
   final sLat = math.sin(dLat / 2);
   final sLon = math.sin(dLon / 2);
-  final a = sLat * sLat + math.cos(_rad(lat1)) * math.cos(_rad(lat2)) * sLon * sLon;
+  final a =
+      sLat * sLat + math.cos(_rad(lat1)) * math.cos(_rad(lat2)) * sLon * sLon;
   return 2 * _earthRadiusM * math.asin(math.sqrt(a));
 }
 
@@ -23,7 +24,8 @@ double qiblaBearing(double lat, double lon) {
   final lat2 = _rad(kaabaLat);
   final dLon = _rad(kaabaLon - lon);
   final y = math.sin(dLon) * math.cos(lat2);
-  final x = math.cos(lat1) * math.sin(lat2) - math.sin(lat1) * math.cos(lat2) * math.cos(dLon);
+  final x = math.cos(lat1) * math.sin(lat2) -
+      math.sin(lat1) * math.cos(lat2) * math.cos(dLon);
   return (_deg(math.atan2(y, x)) + 360) % 360;
 }
 

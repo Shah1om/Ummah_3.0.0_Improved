@@ -13,14 +13,17 @@ class AppSettings extends ChangeNotifier {
   final SharedPreferences _prefs;
 
   // ---- Расчёт времени намаза ----
-  CalcMethod get method => CalcMethod.fromId(_prefs.getInt('method') ?? CalcMethod.russia.id);
-  Future<void> setMethod(CalcMethod m) => _set(() => _prefs.setInt('method', m.id));
+  CalcMethod get method =>
+      CalcMethod.fromId(_prefs.getInt('method') ?? CalcMethod.russia.id);
+  Future<void> setMethod(CalcMethod m) =>
+      _set(() => _prefs.setInt('method', m.id));
 
   int get school => _prefs.getInt('school') ?? 1;
   Future<void> setSchool(int s) => _set(() => _prefs.setInt('school', s));
 
   int tune(Prayer p) => _prefs.getInt('tune_${p.name}') ?? 0;
-  Future<void> setTune(Prayer p, int minutes) => _set(() => _prefs.setInt('tune_${p.name}', minutes));
+  Future<void> setTune(Prayer p, int minutes) =>
+      _set(() => _prefs.setInt('tune_${p.name}', minutes));
 
   PrayerCalcSettings get calcSettings => PrayerCalcSettings(
         method: method,
@@ -33,11 +36,13 @@ class AppSettings extends ChangeNotifier {
   Future<void> setUseGps(bool v) => _set(() => _prefs.setBool('use_gps', v));
 
   String get cityId => _prefs.getString('city_id') ?? defaultCityId;
-  Future<void> setCityId(String id) => _set(() => _prefs.setString('city_id', id));
+  Future<void> setCityId(String id) =>
+      _set(() => _prefs.setString('city_id', id));
 
   // ---- Уведомления ----
   bool get notificationsOn => _prefs.getBool('notifications_on') ?? true;
-  Future<void> setNotificationsOn(bool v) => _set(() => _prefs.setBool('notifications_on', v));
+  Future<void> setNotificationsOn(bool v) =>
+      _set(() => _prefs.setBool('notifications_on', v));
 
   // ---- Коран ----
   String get translationEdition {
@@ -45,12 +50,15 @@ class AppSettings extends ChangeNotifier {
     return quranTranslations.containsKey(v) ? v : defaultQuranTranslation;
   }
 
-  Future<void> setTranslationEdition(String v) => _set(() => _prefs.setString('translation_v2', v));
+  Future<void> setTranslationEdition(String v) =>
+      _set(() => _prefs.setString('translation_v2', v));
 
   /// Выбранный чтец Корана. Неизвестные/устаревшие значения безопасно заменяются на аль-Афаси.
   String get audioReciter {
     final value = _prefs.getString('quran_audio_reciter') ?? 'ar.alafasy';
-    return quranReciters.any((reader) => reader.id == value) ? value : 'ar.alafasy';
+    return quranReciters.any((reader) => reader.id == value)
+        ? value
+        : 'ar.alafasy';
   }
 
   Future<void> setAudioReciter(String id) {
@@ -61,16 +69,20 @@ class AppSettings extends ChangeNotifier {
   }
 
   bool get showTranslation => _prefs.getBool('show_translation') ?? true;
-  Future<void> setShowTranslation(bool v) => _set(() => _prefs.setBool('show_translation', v));
+  Future<void> setShowTranslation(bool v) =>
+      _set(() => _prefs.setBool('show_translation', v));
 
   bool get showTransliteration => _prefs.getBool('show_translit') ?? false;
-  Future<void> setShowTransliteration(bool v) => _set(() => _prefs.setBool('show_translit', v));
+  Future<void> setShowTransliteration(bool v) =>
+      _set(() => _prefs.setBool('show_translit', v));
 
   double get arabicFontSize => _prefs.getDouble('arabic_font') ?? 26;
-  Future<void> setArabicFontSize(double v) => _set(() => _prefs.setDouble('arabic_font', v));
+  Future<void> setArabicFontSize(double v) =>
+      _set(() => _prefs.setDouble('arabic_font', v));
 
   double get textFontSize => _prefs.getDouble('text_font') ?? 16;
-  Future<void> setTextFontSize(double v) => _set(() => _prefs.setDouble('text_font', v));
+  Future<void> setTextFontSize(double v) =>
+      _set(() => _prefs.setDouble('text_font', v));
 
   int get lastSurah => _prefs.getInt('last_surah') ?? 1;
   int get lastAyah => _prefs.getInt('last_ayah') ?? 1;
@@ -79,7 +91,8 @@ class AppSettings extends ChangeNotifier {
         await _prefs.setInt('last_ayah', ayah);
       });
 
-  Set<String> get bookmarks => (_prefs.getStringList('bookmarks') ?? const []).toSet();
+  Set<String> get bookmarks =>
+      (_prefs.getStringList('bookmarks') ?? const []).toSet();
   bool isBookmarked(int surah, int ayah) => bookmarks.contains('$surah:$ayah');
   Future<void> toggleBookmark(int surah, int ayah) {
     final set = bookmarks;
@@ -96,7 +109,9 @@ class AppSettings extends ChangeNotifier {
   int get tasbihZikrIndex => _prefs.getInt('tasbih_zikr') ?? 0;
   int get tasbihCount => _prefs.getInt('tasbih_count') ?? 0;
   int get tasbihTarget => _prefs.getInt('tasbih_target') ?? 33;
-  Future<void> saveTasbih({required int zikrIndex, required int count, required int target}) => _set(() async {
+  Future<void> saveTasbih(
+          {required int zikrIndex, required int count, required int target}) =>
+      _set(() async {
         await _prefs.setInt('tasbih_zikr', zikrIndex);
         await _prefs.setInt('tasbih_count', count);
         await _prefs.setInt('tasbih_target', target);
@@ -104,7 +119,8 @@ class AppSettings extends ChangeNotifier {
 
   // ---- Кэш ----
   double? cachedDeclination(String key) => _prefs.getDouble('decl_$key');
-  Future<void> saveDeclination(String key, double v) => _prefs.setDouble('decl_$key', v);
+  Future<void> saveDeclination(String key, double v) =>
+      _prefs.setDouble('decl_$key', v);
 
   PrayerDay? cachedDay(String key) {
     final raw = _prefs.getString('day_$key');
@@ -116,7 +132,8 @@ class AppSettings extends ChangeNotifier {
     }
   }
 
-  Future<void> saveDay(String key, PrayerDay day) => _prefs.setString('day_$key', jsonEncode(day.toJson()));
+  Future<void> saveDay(String key, PrayerDay day) =>
+      _prefs.setString('day_$key', jsonEncode(day.toJson()));
 
   Future<void> _set(Future<dynamic> Function() write) async {
     await write();

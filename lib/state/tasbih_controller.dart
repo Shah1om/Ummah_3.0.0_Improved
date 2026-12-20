@@ -63,7 +63,8 @@ class TasbihController extends ChangeNotifier {
   }
 
   void _persist() {
-    _services.settings.saveTasbih(zikrIndex: _zikrIndex, count: _count, target: _target);
+    _services.settings
+        .saveTasbih(zikrIndex: _zikrIndex, count: _count, target: _target);
     notifyListeners();
   }
 }

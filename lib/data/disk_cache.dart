@@ -6,14 +6,17 @@ import 'package:path_provider/path_provider.dart';
 /// Ограниченный файловый JSON-кэш.
 /// Поддерживает старый формат записей, TTL и ограничение суммарного размера.
 class DiskCache {
-  DiskCache({this.maxBytes = 20 * 1024 * 1024, this.defaultTtl = const Duration(days: 30)});
+  DiskCache(
+      {this.maxBytes = 20 * 1024 * 1024,
+      this.defaultTtl = const Duration(days: 30)});
 
   final int maxBytes;
   final Duration defaultTtl;
   Directory? _dir;
 
   Future<File> _file(String key) async {
-    _dir ??= Directory('${(await getApplicationSupportDirectory()).path}/cache');
+    _dir ??=
+        Directory('${(await getApplicationSupportDirectory()).path}/cache');
     if (!await _dir!.exists()) await _dir!.create(recursive: true);
     final safe = key.replaceAll(RegExp(r'[^a-zA-Z0-9_.-]'), '_');
     return File('${_dir!.path}/$safe.json');
@@ -33,9 +36,11 @@ class DiskCache {
         }
       }
       if (decoded is Map && decoded.containsKey('_ummahCacheVersion')) {
-        final cachedAt = DateTime.tryParse(decoded['cachedAt'] as String? ?? '');
+        final cachedAt =
+            DateTime.tryParse(decoded['cachedAt'] as String? ?? '');
         final effectiveTtl = ttl ?? defaultTtl;
-        if (cachedAt == null || DateTime.now().difference(cachedAt) > effectiveTtl) {
+        if (cachedAt == null ||
+            DateTime.now().difference(cachedAt) > effectiveTtl) {
           await file.delete();
           return null;
         }
@@ -70,7 +75,9 @@ class DiskCache {
     await for (final entity in dir.list(followLinks: false)) {
       if (entity is! File || !entity.path.endsWith('.json')) continue;
       files.add(entity);
-      try { total += await entity.length(); } catch (_) {}
+      try {
+        total += await entity.length();
+      } catch (_) {}
     }
     if (total <= maxBytes) return;
     files.sort((a, b) {

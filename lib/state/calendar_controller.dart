@@ -30,7 +30,8 @@ class CalendarController extends ChangeNotifier {
     notifyListeners();
     try {
       final loc = await LocationService.resolve(_services.settings);
-      day = await _services.prayers.day(selected, loc.point, _services.settings.calcSettings);
+      day = await _services.prayers
+          .day(selected, loc.point, _services.settings.calcSettings);
       await _pickContent(day!);
     } catch (e) {
       error = userMessage(e);
@@ -45,11 +46,14 @@ class CalendarController extends ChangeNotifier {
   Future<void> _pickContent(PrayerDay d) async {
     final dayOfYear = selected.difference(DateTime(selected.year, 1, 1)).inDays;
     // Сначала хадис из большого сборника, при ошибке сети — из встроенного списка.
-    hadith = await _services.hadiths.forDay(selected) ?? hadiths[dayOfYear % hadiths.length];
-    sunnah = sunnahTips[(d.hijri.day - 1 + sunnahTips.length) % sunnahTips.length];
+    hadith = await _services.hadiths.forDay(selected) ??
+        hadiths[dayOfYear % hadiths.length];
+    sunnah =
+        sunnahTips[(d.hijri.day - 1 + sunnahTips.length) % sunnahTips.length];
     // Событие показываем только если оно привязано к этой дате хиджры — без случайных подстановок.
     final matches = historicalEvents
-        .where((e) => e.hijriMonth == d.hijri.month && e.hijriDay == d.hijri.day)
+        .where(
+            (e) => e.hijriMonth == d.hijri.month && e.hijriDay == d.hijri.day)
         .toList();
     event = matches.isEmpty ? null : matches.first;
   }

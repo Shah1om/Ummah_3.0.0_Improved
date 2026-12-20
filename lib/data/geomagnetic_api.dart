@@ -11,7 +11,8 @@ class GeomagneticApi {
 
   Future<double?> declination(double lat, double lon) async {
     try {
-      final uri = Uri.https(ApiHosts.noaa, '/geomag-web/calculators/calculateDeclination', {
+      final uri = Uri.https(
+          ApiHosts.noaa, '/geomag-web/calculators/calculateDeclination', {
         'lat1': lat.toStringAsFixed(4),
         'lon1': lon.toStringAsFixed(4),
         'key': noaaDeclinationKey,

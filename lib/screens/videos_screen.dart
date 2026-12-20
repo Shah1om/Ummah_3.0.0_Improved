@@ -50,7 +50,8 @@ class _VideosScreenState extends State<VideosScreen> {
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
-                    leading: const Icon(Icons.play_circle_fill, color: Colors.red, size: 36),
+                    leading: const Icon(Icons.play_circle_fill,
+                        color: Colors.red, size: 36),
                     title: Text(lesson.title),
                     subtitle: Text(lesson.author ?? lesson.category),
                     onTap: () => openExternalUrl(context, lesson.url),

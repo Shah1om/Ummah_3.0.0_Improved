@@ -3,7 +3,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// Карточка с единым стилем.
 class InfoCard extends StatelessWidget {
-  const InfoCard({super.key, required this.child, this.color, this.padding = const EdgeInsets.all(16)});
+  const InfoCard(
+      {super.key,
+      required this.child,
+      this.color,
+      this.padding = const EdgeInsets.all(16)});
 
   final Widget child;
   final Color? color;
@@ -34,7 +38,8 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off, size: 48, color: Theme.of(context).colorScheme.outline),
+            Icon(Icons.cloud_off,
+                size: 48, color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             if (onRetry != null) ...[
@@ -56,6 +61,7 @@ Future<void> openExternalUrl(BuildContext context, String url) async {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok) throw Exception('не открылось');
   } catch (_) {
-    messenger?.showSnackBar(const SnackBar(content: Text('Не удалось открыть ссылку')));
+    messenger?.showSnackBar(
+        const SnackBar(content: Text('Не удалось открыть ссылку')));
   }
 }

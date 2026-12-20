@@ -50,8 +50,10 @@ class PrayerController extends ChangeNotifier {
       final calc = _services.settings.calcSettings;
       final now = DateTime.now();
       final results = await Future.wait([
-        _services.prayers.day(DateTime(now.year, now.month, now.day), loc.point, calc),
-        _services.prayers.day(DateTime(now.year, now.month, now.day + 1), loc.point, calc),
+        _services.prayers
+            .day(DateTime(now.year, now.month, now.day), loc.point, calc),
+        _services.prayers
+            .day(DateTime(now.year, now.month, now.day + 1), loc.point, calc),
       ]);
       today = results[0];
       tomorrow = results[1];
@@ -80,14 +82,16 @@ class PrayerController extends ChangeNotifier {
 
     final now = DateTime.now();
     final dateKey = '${now.year}-${now.month}-${now.day}';
-    final key = '$dateKey|${point.lat.toStringAsFixed(3)}|${point.lon.toStringAsFixed(3)}|${settings.calcSettings.cacheKey}';
+    final key =
+        '$dateKey|${point.lat.toStringAsFixed(3)}|${point.lon.toStringAsFixed(3)}|${settings.calcSettings.cacheKey}';
     if (_lastScheduleKey == key) return;
 
     _scheduleInProgress = true;
     try {
       final calc = settings.calcSettings;
       final days = <PrayerDay?>[today, tomorrow];
-      final remaining = await Future.wait(List.generate(_notifyDays - 2, (index) async {
+      final remaining =
+          await Future.wait(List.generate(_notifyDays - 2, (index) async {
         final date = DateTime(now.year, now.month, now.day + index + 2);
         try {
           return await _services.prayers.day(date, point, calc);

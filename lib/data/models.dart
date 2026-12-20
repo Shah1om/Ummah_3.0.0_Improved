@@ -37,13 +37,14 @@ enum CalcMethod {
   final int id;
   final String label;
 
-  static CalcMethod fromId(int id) =>
-      CalcMethod.values.firstWhere((m) => m.id == id, orElse: () => CalcMethod.russia);
+  static CalcMethod fromId(int id) => CalcMethod.values
+      .firstWhere((m) => m.id == id, orElse: () => CalcMethod.russia);
 }
 
 /// Параметры расчёта времени намаза.
 class PrayerCalcSettings {
-  const PrayerCalcSettings({required this.method, required this.school, required this.tune});
+  const PrayerCalcSettings(
+      {required this.method, required this.school, required this.tune});
 
   final CalcMethod method;
 
@@ -56,7 +57,16 @@ class PrayerCalcSettings {
   /// Строка tune для aladhan. Порядок: Imsak, Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha, Midnight.
   String get tuneParam {
     int t(Prayer p) => tune[p] ?? 0;
-    return [0, t(Prayer.fajr), 0, t(Prayer.dhuhr), t(Prayer.asr), t(Prayer.maghrib), t(Prayer.isha), 0].join(',');
+    return [
+      0,
+      t(Prayer.fajr),
+      0,
+      t(Prayer.dhuhr),
+      t(Prayer.asr),
+      t(Prayer.maghrib),
+      t(Prayer.isha),
+      0
+    ].join(',');
   }
 
   String get cacheKey => '${method.id}|$school|$tuneParam';
@@ -77,14 +87,25 @@ class HijriDate {
   final int year;
 
   static const _monthsRu = [
-    'Мухаррам', 'Сафар', 'Раби аль-авваль', 'Раби ас-сани', 'Джумада аль-уля', 'Джумада ас-сани',
-    'Раджаб', 'Шаабан', 'Рамадан', 'Шавваль', 'Зуль-када', 'Зуль-хиджа',
+    'Мухаррам',
+    'Сафар',
+    'Раби аль-авваль',
+    'Раби ас-сани',
+    'Джумада аль-уля',
+    'Джумада ас-сани',
+    'Раджаб',
+    'Шаабан',
+    'Рамадан',
+    'Шавваль',
+    'Зуль-када',
+    'Зуль-хиджа',
   ];
 
   String get monthRu {
     final i = month - 1;
     return _monthsRu[i < 0 ? 0 : (i > 11 ? 11 : i)];
   }
+
   String get formatted => '$day $monthRu $year г.х.';
 
   Map<String, dynamic> toJson() => {'d': day, 'm': month, 'y': year};
@@ -94,7 +115,11 @@ class HijriDate {
 
 /// Времена намаза на один календарный день.
 class PrayerDay {
-  PrayerDay({required this.date, required this.times, required this.hijri, required this.utcOffsetHours});
+  PrayerDay(
+      {required this.date,
+      required this.times,
+      required this.hijri,
+      required this.utcOffsetHours});
 
   /// Локальная календарная дата места расчёта.
   final DateTime date;
@@ -119,9 +144,11 @@ class PrayerDay {
     required double utcOffsetHours,
   }) {
     final timings = data['timings'] as Map<String, dynamic>;
-    final hijriJson = (data['date'] as Map<String, dynamic>)['hijri'] as Map<String, dynamic>;
+    final hijriJson =
+        (data['date'] as Map<String, dynamic>)['hijri'] as Map<String, dynamic>;
     final times = <Prayer, String>{
-      for (final p in Prayer.values) p: _cleanTime(timings[p.apiKey].toString()),
+      for (final p in Prayer.values)
+        p: _cleanTime(timings[p.apiKey].toString()),
     };
     return PrayerDay(
       date: DateTime(date.year, date.month, date.day),
@@ -136,7 +163,8 @@ class PrayerDay {
   }
 
   /// "05:12 (+05)" -> "05:12"
-  static String _cleanTime(String raw) => raw.trim().split(' ').first.substring(0, 5);
+  static String _cleanTime(String raw) =>
+      raw.trim().split(' ').first.substring(0, 5);
 
   Map<String, dynamic> toJson() => {
         'date': date.toIso8601String(),
@@ -148,7 +176,8 @@ class PrayerDay {
   factory PrayerDay.fromJson(Map<String, dynamic> j) => PrayerDay(
         date: DateTime.parse(j['date'] as String),
         times: {
-          for (final p in Prayer.values) p: (j['times'] as Map)[p.name] as String,
+          for (final p in Prayer.values)
+            p: (j['times'] as Map)[p.name] as String,
         },
         hijri: HijriDate.fromJson(Map<String, dynamic>.from(j['hijri'] as Map)),
         utcOffsetHours: (j['offset'] as num).toDouble(),
@@ -158,7 +187,8 @@ class PrayerDay {
 /// Следующий обязательный намаз после момента nowUtc.
 typedef NextPrayer = ({Prayer prayer, DateTime at});
 
-NextPrayer? nextPrayerAfter(DateTime nowUtc, PrayerDay today, PrayerDay? tomorrow) {
+NextPrayer? nextPrayerAfter(
+    DateTime nowUtc, PrayerDay today, PrayerDay? tomorrow) {
   for (final p in Prayer.values) {
     if (!p.isObligatory) continue;
     final at = today.instantOf(p);
@@ -195,7 +225,8 @@ class Mosque {
   /// true — запись из проверенного локального списка, false — из OpenStreetMap.
   final bool isCurated;
 
-  double distanceFrom(double lat0, double lon0) => haversineMeters(lat0, lon0, lat, lon);
+  double distanceFrom(double lat0, double lon0) =>
+      haversineMeters(lat0, lon0, lat, lon);
 }
 
 // ---------- Коран ----------
@@ -257,14 +288,19 @@ class Ayah {
 // ---------- Знания ----------
 
 class Hadith {
-  const Hadith({required this.text, required this.narrator, required this.source});
+  const Hadith(
+      {required this.text, required this.narrator, required this.source});
   final String text;
   final String narrator;
   final String source;
 }
 
 class HistoricalEvent {
-  const HistoricalEvent({required this.hijriMonth, required this.hijriDay, required this.title, required this.text});
+  const HistoricalEvent(
+      {required this.hijriMonth,
+      required this.hijriDay,
+      required this.title,
+      required this.text});
   final int hijriMonth;
   final int hijriDay;
   final String title;
@@ -272,7 +308,8 @@ class HistoricalEvent {
 }
 
 class SunnahTip {
-  const SunnahTip({required this.title, required this.text, required this.source});
+  const SunnahTip(
+      {required this.title, required this.text, required this.source});
   final String title;
   final String text;
   final String source;
@@ -281,7 +318,11 @@ class SunnahTip {
 // ---------- Видео ----------
 
 class VideoLesson {
-  const VideoLesson({required this.title, required this.url, required this.category, this.author});
+  const VideoLesson(
+      {required this.title,
+      required this.url,
+      required this.category,
+      this.author});
   final String title;
   final String url;
   final String category;

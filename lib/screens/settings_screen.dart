@@ -10,109 +10,162 @@ import '../state/prayer_controller.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  void _reload(BuildContext context) => context.read<PrayerController>().load();
-
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppSettings>();
     final services = context.read<AppServices>();
+    final prayerController = context.read<PrayerController>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Настройки')),
+      appBar: AppBar(
+        title: const Text('Настройки'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _Section(title: 'Расчёт времени намаза'),
+          const _Section(
+            title: 'Расчёт времени намаза',
+          ),
           DropdownButton<CalcMethod>(
             isExpanded: true,
             value: s.method,
             items: [
-              for (final m in CalcMethod.values) DropdownMenuItem(value: m, child: Text(m.label)),
+              for (final m in CalcMethod.values)
+                DropdownMenuItem(
+                  value: m,
+                  child: Text(m.label),
+                ),
             ],
             onChanged: (m) async {
               if (m == null) return;
+
               await s.setMethod(m);
-              _reload(context);
+              prayerController.load();
             },
           ),
           const SizedBox(height: 12),
           SegmentedButton<int>(
             segments: const [
-              ButtonSegment(value: 0, label: Text('Шафии, Малики, Ханбали')),
-              ButtonSegment(value: 1, label: Text('Ханафи')),
+              ButtonSegment(
+                value: 0,
+                label: Text('Шафиитский, маликитский, ханбалитский'),
+              ),
+              ButtonSegment(
+                value: 1,
+                label: Text('Ханафитский'),
+              ),
             ],
             selected: {s.school},
-            onSelectionChanged: (set) async {
-              await s.setSchool(set.first);
-              _reload(context);
+            onSelectionChanged: (selection) async {
+              if (selection.isEmpty) return;
+
+              await s.setSchool(selection.first);
+              prayerController.load();
             },
           ),
           const SizedBox(height: 16),
-          _Section(title: 'Поправки времени (минуты)'),
-          for (final p in Prayer.values.where((p) => p.isObligatory && p != Prayer.sunrise))
+          const _Section(
+            title: 'Поправки времени (минуты)',
+          ),
+          for (final p in Prayer.values.where(
+            (p) => p.isObligatory && p != Prayer.sunrise,
+          ))
             _TuneSlider(
               label: p.titleRu,
               initial: s.tune(p),
               onSaved: (v) async {
                 await s.setTune(p, v);
-                _reload(context);
+                prayerController.load();
               },
             ),
           const SizedBox(height: 16),
-          _Section(title: 'Место'),
+          const _Section(
+            title: 'Местоположение',
+          ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Определять по GPS'),
-            subtitle: const Text('Точное время и мечети рядом. Нужен доступ к геолокации.'),
+            title: const Text('Определять местоположение по GPS'),
+            subtitle: const Text(
+              'Точное время намазов и поиск мечетей рядом. '
+              'Для работы необходим доступ к геолокации.',
+            ),
             value: s.useGps,
             onChanged: (v) async {
               await s.setUseGps(v);
-              _reload(context);
+              prayerController.load();
             },
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Город (если GPS выключен)'),
+            title: const Text(
+              'Город (если GPS выключен)',
+            ),
             trailing: DropdownButton<String>(
-              value: cityPresets.any((c) => c.id == s.cityId) ? s.cityId : defaultCityId,
+              value: cityPresets.any((c) => c.id == s.cityId)
+                  ? s.cityId
+                  : defaultCityId,
               items: [
-                for (final c in cityPresets) DropdownMenuItem(value: c.id, child: Text(c.name)),
+                for (final c in cityPresets)
+                  DropdownMenuItem(
+                    value: c.id,
+                    child: Text(c.name),
+                  ),
               ],
               onChanged: s.useGps
                   ? null
                   : (id) async {
                       if (id == null) return;
+
                       await s.setCityId(id);
-                      _reload(context);
+                      prayerController.load();
                     },
             ),
           ),
           const SizedBox(height: 16),
-          _Section(title: 'Уведомления'),
+          const _Section(
+            title: 'Уведомления',
+          ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Уведомления о намазе'),
-            subtitle: const Text('За 7 дней вперёд, при наступлении времени каждого намаза.'),
+            title: const Text('Уведомления о намазах'),
+            subtitle: const Text(
+              'Напоминания за 7 дней вперёд и при наступлении '
+              'времени каждого намаза.',
+            ),
             value: s.notificationsOn,
             onChanged: (v) async {
               if (v) {
+                final messenger = ScaffoldMessenger.of(context);
+
                 final ok = await services.notifications.requestPermission();
+
                 if (!context.mounted) return;
+
                 if (!ok) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Разрешите уведомления в настройках телефона')),
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Разрешите уведомления в настройках телефона.',
+                      ),
+                    ),
                   );
                   return;
                 }
               }
+
               await s.setNotificationsOn(v);
-              if (context.mounted) _reload(context);
+
+              prayerController.load();
             },
           ),
           const SizedBox(height: 24),
           Text(
-            'Проверьте метод расчёта и поправки с вашей местной мечетью или муфтиятом.',
-            style: TextStyle(color: Theme.of(context).colorScheme.outline),
+            'Проверьте выбранный метод расчёта и поправки '
+            'времени вместе с вашей местной мечетью '
+            'или духовным управлением.',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.outline,
+            ),
           ),
         ],
       ),
@@ -121,20 +174,30 @@ class SettingsScreen extends StatelessWidget {
 }
 
 class _Section extends StatelessWidget {
-  const _Section({required this.title});
+  const _Section({
+    required this.title,
+  });
+
   final String title;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
     );
   }
 }
 
 class _TuneSlider extends StatefulWidget {
-  const _TuneSlider({required this.label, required this.initial, required this.onSaved});
+  const _TuneSlider({
+    required this.label,
+    required this.initial,
+    required this.onSaved,
+  });
 
   final String label;
   final int initial;
@@ -151,7 +214,10 @@ class _TuneSliderState extends State<_TuneSlider> {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        SizedBox(width: 72, child: Text(widget.label)),
+        SizedBox(
+          width: 72,
+          child: Text(widget.label),
+        ),
         Expanded(
           child: Slider(
             min: -15,
@@ -159,11 +225,23 @@ class _TuneSliderState extends State<_TuneSlider> {
             divisions: 30,
             label: '${_value.round()} мин',
             value: _value,
-            onChanged: (v) => setState(() => _value = v),
-            onChangeEnd: (v) => widget.onSaved(v.round()),
+            onChanged: (v) {
+              setState(() {
+                _value = v;
+              });
+            },
+            onChangeEnd: (v) {
+              widget.onSaved(v.round());
+            },
           ),
         ),
-        SizedBox(width: 56, child: Text('${_value.round()} мин', textAlign: TextAlign.end)),
+        SizedBox(
+          width: 56,
+          child: Text(
+            '${_value.round()} мин',
+            textAlign: TextAlign.end,
+          ),
+        ),
       ],
     );
   }

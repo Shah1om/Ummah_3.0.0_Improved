@@ -34,7 +34,8 @@ class MosquesController extends ChangeNotifier {
     notice = null;
     _notify();
     try {
-      final loc = await LocationService.resolve(_services.settings, preferGps: true);
+      final loc =
+          await LocationService.resolve(_services.settings, preferGps: true);
       _lat = loc.point.lat;
       _lon = loc.point.lon;
       locationLabel = loc.label;
@@ -42,7 +43,8 @@ class MosquesController extends ChangeNotifier {
       try {
         final tiled = await _services.mosqueTiles.mosquesAround(_lat!, _lon!);
         if (tiled.isEmpty) {
-          throw const ApiException('В статической базе пока нет мечетей в этой области.');
+          throw const ApiException(
+              'В статической базе пока нет мечетей в этой области.');
         }
         mosques = tiled;
         fromOpenStreetMap = true;
@@ -51,12 +53,14 @@ class MosquesController extends ChangeNotifier {
         try {
           final live = await _services.overpass.mosquesAround(_lat!, _lon!);
           if (live.isEmpty) {
-            throw const ApiException('Overpass не вернул мечети для этой области.');
+            throw const ApiException(
+                'Overpass не вернул мечети для этой области.');
           }
           mosques = live;
           fromOpenStreetMap = true;
           fromMosqueTiles = false;
-          notice = 'Основная база мечетей временно недоступна. Список получен через резервный OpenStreetMap API.';
+          notice =
+              'Основная база мечетей временно недоступна. Список получен через резервный OpenStreetMap API.';
         } catch (overpassError) {
           fromOpenStreetMap = false;
           fromMosqueTiles = false;
@@ -80,10 +84,12 @@ class MosquesController extends ChangeNotifier {
 
   void _sort() {
     if (_lat == null || _lon == null) return;
-    mosques.sort((a, b) => a.distanceFrom(_lat!, _lon!).compareTo(b.distanceFrom(_lat!, _lon!)));
+    mosques.sort((a, b) =>
+        a.distanceFrom(_lat!, _lon!).compareTo(b.distanceFrom(_lat!, _lon!)));
   }
 
-  double? distanceTo(Mosque m) => (_lat == null || _lon == null) ? null : m.distanceFrom(_lat!, _lon!);
+  double? distanceTo(Mosque m) =>
+      (_lat == null || _lon == null) ? null : m.distanceFrom(_lat!, _lon!);
 
   @override
   void dispose() {

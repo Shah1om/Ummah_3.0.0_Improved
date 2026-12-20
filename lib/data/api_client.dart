@@ -11,10 +11,12 @@ class ApiException implements Exception {
 }
 
 /// GET с таймаутом и нормальной обработкой UTF-8 (важно для кириллицы и арабского).
-Future<dynamic> getJson(http.Client client, Uri uri, {Duration timeout = const Duration(seconds: 12)}) async {
+Future<dynamic> getJson(http.Client client, Uri uri,
+    {Duration timeout = const Duration(seconds: 12)}) async {
   final http.Response response;
   try {
-    response = await client.get(uri, headers: {'Accept': 'application/json'}).timeout(timeout);
+    response = await client
+        .get(uri, headers: {'Accept': 'application/json'}).timeout(timeout);
   } catch (_) {
     throw const ApiException('Нет связи с сервером. Проверьте интернет.');
   }
