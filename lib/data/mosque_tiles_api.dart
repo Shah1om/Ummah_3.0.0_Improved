@@ -87,7 +87,7 @@ class MosqueTilesApi {
     }
 
     try {
-      final uri = Uri.parse('$_baseUrl/t/$y_$x.json');
+      final uri = Uri.parse('$_baseUrl/t/${y}_${x}.json');
       final response = await _client.get(uri, headers: const {
         'Accept': 'application/json',
         'User-Agent': 'Ummah/3.0 (+https://github.com/Shah1om/Ummah_3.0.0_Improved)',
